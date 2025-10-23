@@ -711,13 +711,8 @@ end_freq = 70 #24Hz will be 0.5V
 volt = ['2.0'] # AWG Voltage
 numChannels = 'single' # (DO NOT CHANGE) either 'single' or 'dual'
 
-<<<<<<< HEAD
 shapeType = 'SINusoid'  #  '\\\\\\\\SQUare'
 springType = "bestYet2Hz_1.107kg_newSetup" # "bestYet2Hz_flexureOnly_0.5452kg" # _finer_vol67
-=======
-shapeType = 'SINusoid'  #  'SQUare'
-springType = "print1_0.0631kg" # "bestYet2Hz_flexureOnly_0.5452kg" # _finer_vol67
->>>>>>> 04c3027f126cf2ed6b525d7c3d9f14e7f9193ea2
 # "noAirlegs_flexureNorm_copperPlate_sixPE016springs_2rot-2rot_7136_100x"
 data_type="ch1top_ch2bot_x10"
 

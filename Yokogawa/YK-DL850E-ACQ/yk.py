@@ -1,4 +1,5 @@
 import os
+import sys
 import pint
 import logging
 import pyvisa
@@ -85,7 +86,7 @@ class acq:
     def __init__(self, channels=None, mode=['X vs Y'], amp_gain=1,
                  volt=None, load_volt=None,
                  acquisition_time=None, sampling_rate=None, record_length=None,
-                 V_o_force = 0.57271308, V_o_disp = 0.200629953):
+                 V_o_force = 0.540558481, V_o_disp = 1.999588675):
         """
         Initialize the acq Data collector with time control options.
 
@@ -116,7 +117,6 @@ class acq:
         self.corrected_csv = None # Store the corrected file path
 
         # Configure logging
-        logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
         self.logger = logging.getLogger(__name__)
 
 
@@ -266,11 +266,9 @@ class acq:
         acquisition_time = self.record_length / sampling_rate
         self.logger.info(f"Oscilloscope will be acquiring data for: {acquisition_time:.2f} seconds")
         self.yk.write(':START')
-        self.yk.write(':BEEP')
         start_time = time.time()
         time.sleep(acquisition_time)
         self.yk.write(':STOP')
-        self.yk.write(':BEEP')
         self.logger.info(f"Oscilloscope acquired data for ~{time.time()-start_time:.2f} s")
 
         # Ensure both channels are displayed
@@ -372,7 +370,7 @@ class acq:
             disp_voltage = np.array(disp_channel.data['t_volt'])
 
             # Convert to N and mm
-            force_measured = 9.81 * (1.2066 * (force_voltage - 0.6936)) # 9.81 * (1.2506 * force_voltage - 0.6525) # 
+            force_measured = 9.81 * (1.2066 * (force_voltage - self.V_o_force)) # 9.81 * (1.2506 * force_voltage - 0.6525) # 
             a = 38.1 / (2e-5 - self.V_o_disp)
             displacement_mm = a * (disp_voltage - self.V_o_disp) # Older version: -38.1 / self.volt * disp_voltage
             sensor_compression_mm = displacement_mm
@@ -391,6 +389,29 @@ class acq:
                 'sensor_spring_force_N': spring_force,
                 'corrected_force_N': corrected_force
             })
+
+            # ---- NEW: compute averaged values ----
+            # Get average (mean) of the force and displacement columns
+            avg_force = df_force_corrected['corrected_force_N'].mean()
+            avg_disp  = df_force_corrected['displacement_mm'].mean()
+
+            # Create a small DataFrame to hold the results
+            avg_df = pd.DataFrame({
+                'avg_force_V': [avg_force],
+                'avg_disp_V': [avg_disp]
+            })
+
+
+            self.logger.info(f"avg_force [N]: {avg_force}")
+            self.logger.info(f"avg_disp [mm]: {avg_disp}")
+
+            # Use the 'it' variable from __main__ (pass it to the object if needed)
+            avg_filename = f"{it}_avg.csv"
+            avg_path = os.path.join(save_dir, avg_filename)
+
+            # Save averaged values
+            avg_df.to_csv(avg_path, index=False)
+            print(f"Saved averaged values to {avg_path}")
 
             # Save to CSV
             corr_csv_name = f"{self.timestamp}_force_corrected.csv"
@@ -528,18 +549,42 @@ class acq:
 ### Beginning of Main ###
 if __name__ == "__main__":
 
-    avg_factor = 50
-    flexure_type = f'sec8.88_0rot_belleville_noOring_{avg_factor}pts'
+    it = 0.0
+    avg_factor = 1
+    flexure_type = f'print1_{it}'
     save_folder=datetime.now().strftime('%Y%m%d')+str("_")+flexure_type
-    save_dir=os.path.join(os.path.expanduser("~\\Desktop\SoyeonChoi\QZS\FvsD_August13"), save_folder)
+    save_dir=os.path.join(os.path.expanduser("~\\Desktop\SoyeonChoi\QZS\FvsD_print1_t8.5"), save_folder)
 
     os.makedirs(save_dir, exist_ok=True)
 
+    # Logging and saving the output to a README
+    readme_path = os.path.join(save_dir, f"README_{it}.txt")
+
+    # Start fresh: remove any handlers set earlier (e.g., by basicConfig)
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    for h in list(root.handlers):
+        root.removeHandler(h)
+
+    fmt = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+
+    # File handler -> README.txt
+    fh = logging.FileHandler(readme_path, mode='w', encoding='utf-8')
+    fh.setFormatter(fmt)
+    root.addHandler(fh)
+
+    # Console handler (keep it printing to terminal too)
+    sh = logging.StreamHandler(sys.stdout)
+    sh.setFormatter(fmt)
+    root.addHandler(sh)
+
+    logging.info("Logging initialized. Writing to %s", readme_path)
+
     # Parameters (The sample rate is not being reflected in the settings, defaults to 1kHz. Why?)
-    desired_sample_rate='100Hz' # Try 5 samples / sec
+    desired_sample_rate='1000Hz' # Try 5 samples / sec
     
     # desired_acquisition_time_ms=80000 # milliseconds
-    desired_record_length = 10000 # 250s if record length is 20000 and desired_sample_rate is 100Hz
+    desired_record_length = 5000 # 250s if record length is 20000 and desired_sample_rate is 100Hz
     noise_period_ms=41.67
     my_channels = [
         Channel(port=1, data_type='force', data=[]),
@@ -550,10 +595,10 @@ if __name__ == "__main__":
     osc=acq(
         channels=my_channels,
         mode=['X vs Y'],
-        volt=0.2,
+        volt=2.0,
         load_volt=5.0,
         record_length=desired_record_length,
-        sampling_rate=100
+        sampling_rate=desired_sample_rate
     )
 
     print("Open instruments")
