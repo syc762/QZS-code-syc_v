@@ -549,11 +549,11 @@ class acq:
 ### Beginning of Main ###
 if __name__ == "__main__":
 
-    it = 0.0
+    it = 18.0
     avg_factor = 1
-    flexure_type = f'print1_{it}'
+    flexure_type = f'secondFlex8.88_{it}'
     save_folder=datetime.now().strftime('%Y%m%d')+str("_")+flexure_type
-    save_dir=os.path.join(os.path.expanduser("~\\Desktop\SoyeonChoi\QZS\FvsD_print1_t8.5"), save_folder)
+    save_dir=os.path.join(os.path.expanduser("~\\Desktop\SoyeonChoi\QZS\FvsD_secondFlex8.88_t1.0"), save_folder)
 
     os.makedirs(save_dir, exist_ok=True)
 

@@ -2,8 +2,8 @@ import os, re, csv
 from openpyxl import Workbook
 
 # ====== CONFIG ======
-PARENT = r"C:\Users\students\Desktop\SoyeonChoi\QZS\FvsD_print1_t8.0"
-OUT_XLSX = r"C:\Users\students\Desktop\SoyeonChoi\QZS\FvsD_print1_t8.0\FvsD_print1_t8.0.xlsx"
+PARENT = r"C:\Users\students\Desktop\SoyeonChoi\QZS\FvsD_secondFlex8.88_t1.0"
+OUT_XLSX = r"C:\Users\students\Desktop\SoyeonChoi\QZS\FvsD_secondFlex8.88_t1.0\FvsD_secondFlex8.88_t1.0.xlsx"
 PREFERRED_COLS = ["avg_disp[mm]", "avg_force[N]"]  # will fall back to first two columns
 # ====================
 
