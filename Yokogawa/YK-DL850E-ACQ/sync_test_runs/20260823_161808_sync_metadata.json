@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-08-23T16:18:15",
+  "yokogawa_address": "USB0::0x0B21::0x003F::39314B373135373833::INSTR",
+  "arduino_port": "COM3",
+  "arduino_baud": 115200,
+  "requested_sampling_rate": "1000Hz",
+  "actual_sampling_rate_hz": 1000.0,
+  "actual_record_length": 5000,
+  "force_channel": 2,
+  "displacement_channel": null,
+  "record_duration_s": 5.0,
+  "pre_roll_s": 0.5,
+  "post_roll_s": 0.5,
+  "actuator_target_mm": 1.0,
+  "actuator_command_time_s": 0.5001908999402076,
+  "actuator_move_acknowledged": false,
+  "actuator_completion_received": false,
+  "actuator_completion_message": null,
+  "motion_onset_index": null,
+  "motion_onset_time_s": null,
+  "calibration": {
+    "force_zero_v": 0.68,
+    "force_mass_per_v": 1.2066,
+    "gravity_m_s2": 9.81,
+    "displacement_zero_v": 1.999588675,
+    "displacement_span_mm": 38.1,
+    "displacement_endpoint_v": 2e-05,
+    "sensor_spring_n_per_mm": 0.101
+  },
+  "note": "Yokogawa channels are time-matched. Arduino telemetry host times are diagnostic only because USB serial is not a shared clock."
+}

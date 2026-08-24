@@ -86,7 +86,7 @@ class acq:
     def __init__(self, channels=None, mode=['X vs Y'], amp_gain=1,
                  volt=None, load_volt=None,
                  acquisition_time=None, sampling_rate=None, record_length=None,
-                 V_o_force = 0.540558481, V_o_disp = 1.999588675):
+                 V_o_force = 0.680, V_o_disp = 1.999588675):
         """
         Initialize the acq Data collector with time control options.
 
